@@ -8,7 +8,7 @@
 #   /site/...        <- the site's CSS and JS (index.html loads them as ./site/...)
 #   /core/...        <- the shared math modules
 #   /tests.html      <- browser test page
-#   /dashboard/...   <- built React dashboard (or a placeholder until it exists)
+#   /dashboard/...   <- built React dashboard (dashboard/, Vite)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -21,14 +21,9 @@ cp -r core _site/core
 cp tests.html _site/tests.html
 cp -r tests _site/tests
 
-# Build the dashboard only once it has a package.json (checkpoint step 8).
-if [ -f dashboard/package.json ]; then
-  (cd dashboard && npm ci && npm run build)
-  cp -r dashboard/dist _site/dashboard
-else
-  mkdir -p _site/dashboard
-  cp dashboard/placeholder.html _site/dashboard/index.html
-fi
+# Build the React dashboard (its data files come from sim/evaluate.mjs, in dashboard/public/data).
+(cd dashboard && npm ci && npm run build)
+cp -r dashboard/dist _site/dashboard
 
 # Tell GitHub Pages not to run Jekyll (it would hide files starting with _).
 touch _site/.nojekyll
