@@ -17,10 +17,10 @@ to take part, using a hidden Markov model (HMM).
 | 4 | Turning raw mouse/scroll data into a short list of meaningful actions (e.g. "paused", "moved toward the Web button") | Working | Hand-made test cases all give the expected actions |
 | 5 | Live demo view: a panel on the site showing the prediction changing as you browse | Working | Tested on the live site; the prediction moved sensibly toward the chosen option |
 | 6 | Saving each finished visit to a Google Sheet, with a download backup if saving fails | Working | A visit from the live site was saved to the Sheet |
-| 7 | Simulated visitors, used to check that the model recovers what it should | Not started | |
-| 8 | Researcher dashboard to view each visit and how the prediction changed over time | Not started | |
-| 9 | Checking whether the HMM beats simpler guesses (random, most common choice, nearest button, mouse direction alone), and fitting the HMM's probabilities from visit data | Not started | Planned after the checkpoint |
-| 10 | Final report and video | Not started | Planned after the checkpoint |
+| 7 | Simulated visitors, used to check that the model recovers what it should | Working | Two simulators (from the HMM itself, and a scripted mouse agent); the model recovers 80% of hidden states |
+| 8 | Researcher dashboard to view each visit and how the prediction changed over time | Working | Live at /dashboard/: visit list, per-visit chart, replay, summary; real visits open from a file |
+| 9 | Checking whether the HMM beats simpler guesses (random, most common choice, nearest button, mouse direction alone), and fitting the HMM's probabilities from visit data | Working | Done on simulated visitors; the HMM is close to but not better than nearest-button; the learned model underperforms (see README) |
+| 10 | Final report and video | Not working | README with results and video outline done; video still to be recorded by the owner |
 
 ## Questions for the instructor (checkpoint doc, Section 2)
 
@@ -67,3 +67,9 @@ the owner can make are recorded in DECISIONS.md instead.)
   failure, and retries pending visits on the next load. Owner's live demo visit showed
   "Your recording was saved." Next: step 7 (type 1 sampler + recovery analysis).
   Next: step 4 (intent + converter + test 7).
+- 2026-12-16: Final build. Added seeded simulators (type 1 sampler; type 2 mouse agent on a
+  1440x900 layout built from the owner's real visit), EM learned model, baselines, metrics with
+  bootstrap intervals, the evaluation harness (results/), the Python cross-check (test 3) and
+  CSV exporter, and the React + Vite dashboard. Tested: 16 JS tests and the Python check pass
+  locally and in the deploy workflow; every dashboard view server-rendered on all bundled visits
+  without errors; live dashboard and its data load. Next: owner records the video.

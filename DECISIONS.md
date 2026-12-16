@@ -46,4 +46,22 @@ Choices not covered by SPEC.md, one line each with the reason.
 - 2026-11-14: Hand-set emissions stay as they are after the 3 s PAUSE change; the learned model (EM, SPEC 7.4) re-fits them from data, which is its purpose.
 - 2026-11-14: Fake but well-formed posts to the open receiver are handled at export time (drop rows without a valid `pid`, and all `demo` rows); the limitation is noted rather than engineered away.
 - 2026-11-14: Simulated visitors carry the main method comparisons; the few real visits serve as a reality check and worked examples, as SPEC 8.3 already plans.
-- 2026-11-14: `.gitattributes` forces LF endings on `.sh`/`.yml` files, because Windows CRLF endings make bash scripts fail.
+- 2026-12-16: Seeded RNG (mulberry32, `core/rng.js`) for all simulations, so every result is reproducible from the seeds in config.js.
+- 2026-12-16: Type 1 visits have 8-30 actions (uniform); used only for correctness, recovery and the EM check, never for method comparisons.
+- 2026-12-16: Recovery analysis mixes emissions toward uniform at w = 0, 0.25, 0.5, 0.75, 1 and decodes with the same (noisier) model; the "most common state" share is shown as the floor.
+- 2026-12-16: EM check uses a "true" model made by randomly perturbing the hand-set emissions (x e^N(0, 0.4)), so there is a known answer to recover.
+- 2026-12-16: EM keeps the start distribution fixed (everyone starts UNDECIDED) and fits emissions and transitions with pseudocount 1; it stops when the penalized objective gains < 1e-6 per visit or after 100 iterations. The never-decreasing quantity is log-likelihood + pseudocount x sum(log parameters) (MAP), so that is what the test checks.
+- 2026-12-16: The learned model is trained on the type 2 tuning set (500 visits) and scored on the separate test set; real visits use leave-one-person-out when data/real/visits.json exists.
+- 2026-12-16: The type 2 layout snapshot (sim/layout_1440x900.json) is the owner's real recorded layout re-centered for a 1440 px window (vertical positions don't depend on width); FAQ growth per question is as measured on the real site.
+- 2026-12-16: Type 2 agent: 100 ms mouse sampling, minimum-jerk paths with a random sideways bend and 2.5 px noise; hesitation h gives floor(2h + U) pauses of 3.5-7 s, a drift toward another option with probability h, and up to ~3h back-and-forth moves.
+- 2026-12-16: After a first version of the agent made the choice invisible until ~1.5 s before the click (all methods at chance at 2-3 s), the agent now reads its chosen card for 1-3 s x (1 - h/2) before moving to the button, because people usually read the option they pick. This is a modeling choice and affects the results; it is stated in the README.
+- 2026-12-16: Choice base rates for the agent: 40% web, 30% AI, 30% person (unequal on purpose, so the majority baseline differs from random).
+- 2026-12-16: Scoring ties (equal probabilities) go to the earlier option (web), so "random" scores the web share (41%), not 33%; noted in the README.
+- 2026-12-16: Closest-button tau chosen from {25, 50, 100, 150, 200, 300, 500} px by lowest mean Brier on the tuning set (chosen: 50).
+- 2026-12-16: Bootstrap: 1,000 resamples; resample visits for sims, participants for real data.
+- 2026-12-16: The converter gained an optional trace (pointer distances + intent probabilities) so the closest-button and intent-only baselines reuse its geometry and intent code instead of a second copy.
+- 2026-12-16: The Python check uses log space throughout (the JS forward rescales), so the two implementations differ in technique as well as language; 220 cases including sequences up to 2,000 steps. The cases file (4.6 MB) is regenerated in CI, not committed.
+- 2026-12-16: Dashboard charts are hand-written SVG components (no chart library), as SPEC 12 asks; colors are the dataviz reference palette (options = slots 1-3, methods = slots 1-6, undecided = neutral gray), validated for color-vision deficiency in light and dark mode; every chart has a legend and a table next to it.
+- 2026-12-16: The dashboard bundles 30 type 1 and 40 type 2 sample visits (8 per hesitation level) plus the evaluation results; it recomputes forward/Viterbi in the browser from ../core.
+- 2026-12-16: Dashboard pinned to React 18.3.1 and Vite 5.4.11 (exact versions).
+- 2026-12-16: `.gitattributes` forces LF endings on `.sh`/`.yml` files, because Windows CRLF endings make bash scripts fail.

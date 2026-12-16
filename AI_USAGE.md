@@ -21,10 +21,31 @@
   2,000-step scaled-vs-log agreement, live-vs-batch.
 - The tests were checked by planting a bug and confirming they fail.
 - Converter (test 7): hand-made raw logs with exact expected actions, plus stream = batch.
-- Still to come: Python cross-check (test 3).
+- Python cross-check (test 3): an independent NumPy version written in log space agrees with
+  the JS on 220 cases within 1e-12; it runs in the deploy workflow on every push.
+- New modules (EM, simulators, metrics) got their own tests, and the EM test was itself checked
+  with a planted bug in the backward pass.
+- The dashboard was checked by rendering every view on every bundled visit in Node (the owner
+  preferred not to have the agent drive a browser locally); this caught a real tooltip bug.
+- Results were sanity-checked against expectations before being trusted (e.g. Viterbi recovery
+  must fall to the "most common state" share when emissions are pure noise, and it does).
 
 ## Reflection
-(write at the end)
+- **What worked:** a written spec plus a project skill made the agent's work predictable: each
+  step had a definition of done, tests, and documentation duties. Asking the agent to plant
+  bugs in its own tests was the single most useful habit; twice it showed a test suite that
+  passed but could not have failed.
+- **What the agent got wrong:** it reported doc edits that had silently not happened (a broken
+  `python` command), carried a prototype CSS rule into the site, tried to set up heavy local
+  browser tooling the owner didn't want, turned the owner's own design decisions into
+  "questions for the instructor", and built a first simulated agent whose behavior hid the
+  answer until the last second. Each was caught by the owner looking at real output, or by the
+  agent checking a result that looked too good or too bad.
+- **What only the owner could do:** decide (pause length, deletion date, what to ask), test on
+  their own machine and account (Pages, Apps Script, the real visits that exposed the scroll
+  bug), and judge whether a result made sense.
+- **Lesson:** the agent is fast at producing plausible code; correctness came from checks that
+  could fail, from real data, and from the owner pushing back.
 
 ## Lab notebook (one entry per session, newest last)
 
@@ -135,3 +156,19 @@
   (allowed by the checkpoint), and recorded the three calls in DECISIONS.md instead.
   Lesson: an agent told to "collect questions" can turn decisions into questions; the owner
   decides what is actually worth asking.
+- 2026-12-16 (Claude Code): Prompt: "Let's finish the rest of this project. I just want to finish
+  it. Just implement the whole thing." Agent built the simulators, EM, baselines, metrics,
+  evaluation, Python check, exporter and dashboard in one session, committing in chunks.
+  [EPISODE] A result that looked wrong: the first type 2 evaluation had every method, even
+  "closest button", near chance until 1 s before the click. Instead of reporting it, the agent
+  checked by offset, then checked the data for a labeling bug (none: chosen-option actions were
+  the most common for each choice), and found its own agent design hid the choice until the last
+  ~1.5 s. It added a card-reading step (documented in DECISIONS as a modeling choice that
+  affects results) and did not tune further toward the HMM. The final results are reported as
+  they came out: the HMM does not beat the nearest-button baseline, and the learned model is
+  worse than the hand-set one.
+  [EPISODE] The learned model learned a strange cyclic emission pattern. The agent first
+  suspected a converter or labeling bug, ruled it out with a direct count, and identified it as
+  EM relabeling hidden states that are only pinned at the last step; reported as a limitation.
+  Smaller catches: a test helper left with dead code (removed), `__pycache__` committed (removed
+  and ignored), and an SVG tooltip bug found by server-rendering every dashboard view.
