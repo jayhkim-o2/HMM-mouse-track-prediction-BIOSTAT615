@@ -5,3 +5,5 @@ dist/
 *.log
 _site/
 results/hmm_cases.json
+__pycache__/
+*.pyc
