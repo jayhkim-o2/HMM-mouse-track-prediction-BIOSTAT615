@@ -29,8 +29,13 @@ const RANK = {
   REST_WEB: 6, REST_AI: 6, REST_PERSON: 6,
 };
 
-export function createConverterStream(config = CONFIG) {
+// Option `trace: true` also keeps, after every pointer update, the pointer's distance to each
+// button and the intent probabilities. The baselines (core/baselines.js) read this, so the
+// geometry and intent logic exist only here.
+export function createConverterStream(config = CONFIG, { trace = false } = {}) {
   const intent = createIntent(config);
+  const traceLog = [];
+  let lastProbs = Object.fromEntries(OPTIONS.map((o) => [o, 1 / OPTIONS.length]));
 
   // ----- What we know about the page right now -----
   let layout = null;      // latest layout event (page-coordinate rects)
@@ -114,6 +119,7 @@ export function createConverterStream(config = CONFIG) {
     if (!layout || !pointer) return;
     const rects = buttonRects();
     const dist = Object.fromEntries(OPTIONS.map((o) => [o, rectDistance(pointer.x, pointer.y, rects[o])]));
+    if (trace) traceLog.push({ t, dist, probs: { ...lastProbs } });
 
     // Zones: assign the pointer to the nearest button; leave only beyond ZONE_EXIT_PX.
     let nearest = OPTIONS[0];
@@ -137,6 +143,7 @@ export function createConverterStream(config = CONFIG) {
     if (!layout || !pointer) return;
     const rects = buttonRects();
     const probs = intent.update(pointer, buttonsOnScreen(rects) ? rects : null);
+    lastProbs = probs;
     let lead = OPTIONS[0];
     for (const o of OPTIONS) if (probs[o] > probs[lead]) lead = o;
     if (probs[lead] > config.HEAD_THRESHOLD) {
@@ -207,7 +214,7 @@ export function createConverterStream(config = CONFIG) {
     return release(Infinity);
   }
 
-  return { push, tick, finish };
+  return { push, tick, finish, trace: traceLog };
 }
 
 // Batch form: run the whole log through the stream.
@@ -217,6 +224,16 @@ export function convertBatch(rawLog, config = CONFIG) {
   for (const ev of rawLog) out.push(...stream.push(ev));
   out.push(...stream.finish());
   return out;
+}
+
+// Batch form that also returns the pointer trace (distances + intent after every pointer
+// update), for the baselines. Actions are identical to convertBatch.
+export function convertWithTrace(rawLog, config = CONFIG) {
+  const stream = createConverterStream(config, { trace: true });
+  const actions = [];
+  for (const ev of rawLog) actions.push(...stream.push(ev));
+  actions.push(...stream.finish());
+  return { actions, trace: stream.trace };
 }
 
 // Action list -> symbol indices for the HMM.

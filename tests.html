@@ -18,7 +18,7 @@
 <body>
   <h1>Correctness tests</h1>
   <p>These run SPEC Section 14 tests in your browser, using the same <code>core/</code> files the
-    site uses: tests 1, 2, 4, 5 (HMM) and 7 (action converter).</p>
+    site uses: tests 1, 2, 4, 5 (HMM), 7 (action converter), and checks of the simulators, EM, baselines and metrics. Test 3 (independent Python version) runs in the deploy workflow.</p>
   <p id="summary">Running…</p>
   <ul id="results"></ul>
   <p><a href="./">Back to the site</a></p>
@@ -26,11 +26,12 @@
   <script type="module">
     import { runHmmTests } from "./tests/hmm_tests.js";
     import { runConverterTests } from "./tests/converter_tests.js";
+    import { runExtraTests } from "./tests/extra_tests.js";
 
     const list = document.getElementById("results");
     const summary = document.getElementById("summary");
     try {
-      const results = [...runHmmTests(), ...runConverterTests()];
+      const results = [...runHmmTests(), ...runConverterTests(), ...runExtraTests()];
       for (const r of results) {
         const li = document.createElement("li");
         li.innerHTML = `<span class="tag ${r.pass ? "pass" : "fail"}">${r.pass ? "PASS" : "FAIL"}</span>` +

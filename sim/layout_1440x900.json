@@ -1,0 +1,29 @@
+{
+  "_comment": "Page layout of the study site at a 1440 x 900 window, used by the type 2 agent. Built from the owner's real recorded visit on 2026-11-14 (section, card and button sizes and vertical positions do not depend on window width, because the content column is a fixed 760 px), re-centered for a 1440 px window with a 15 px scrollbar. Page coordinates in px. card_slots are the three left-to-right positions; which option sits in which slot is shuffled per visit. faq_open_px is how much the FAQ section grows when that question is opened (measured on the real site).",
+  "w": 1440,
+  "h": 900,
+  "client_w": 1425,
+  "doc_h": 2420,
+  "sections": {
+    "about": { "x": 332.5, "y": 117.98, "w": 760, "h": 598.27 },
+    "faq": { "x": 332.5, "y": 716.25, "w": 760, "h": 848.24 },
+    "participate": { "x": 332.5, "y": 1564.49, "w": 760, "h": 474.85 },
+    "contact": { "x": 332.5, "y": 2039.35, "w": 760, "h": 260.09 }
+  },
+  "card_slots": [
+    { "x": 332.5, "y": 1730.3, "w": 241.33, "h": 244.11 },
+    { "x": 591.82, "y": 1730.3, "w": 241.33, "h": 244.11 },
+    { "x": 851.15, "y": 1730.3, "w": 241.33, "h": 244.11 }
+  ],
+  "button_slots": [
+    { "x": 353.45, "y": 1900.46, "w": 199.43, "h": 52.99 },
+    { "x": 612.77, "y": 1900.46, "w": 199.43, "h": 52.99 },
+    { "x": 872.1, "y": 1900.46, "w": 199.43, "h": 52.99 }
+  ],
+  "faq_first_y": 790,
+  "faq_row_h": 63,
+  "faq_open_px": {
+    "faq-01": 74.36, "faq-02": 47.17, "faq-03": 47.17, "faq-04": 47.17, "faq-05": 74.36,
+    "faq-06": 47.17, "faq-07": 47.17, "faq-08": 47.17, "faq-09": 47.17, "faq-10": 47.17
+  }
+}

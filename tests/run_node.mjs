@@ -2,8 +2,9 @@
 // Exits with code 1 if any test fails (so the deploy workflow can stop on a failure).
 import { runHmmTests } from "./hmm_tests.js";
 import { runConverterTests } from "./converter_tests.js";
+import { runExtraTests } from "./extra_tests.js";
 
-const results = [...runHmmTests(), ...runConverterTests()];
+const results = [...runHmmTests(), ...runConverterTests(), ...runExtraTests()];
 for (const r of results) console.log(`${r.pass ? "PASS" : "FAIL"}  ${r.name}\n      ${r.detail}`);
 const failed = results.filter((r) => !r.pass).length;
 console.log(failed === 0 ? `\nAll ${results.length} tests passed.` : `\n${failed} test(s) FAILED.`);

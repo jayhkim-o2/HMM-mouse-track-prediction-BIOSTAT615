@@ -31,6 +31,24 @@ export const CONFIG = {
   SCORE_OFFSETS_S: [10, 5, 3, 2, 1],   // seconds before the click when methods are scored
   BASE_CHOICE: [1 / 3, 1 / 3, 1 / 3],  // how an UNDECIDED visitor splits among web/ai/person
 
+  // Closest-button baseline: softmax(-distance / tau). Tau is picked from this grid on the
+  // tuning set only (never on test data).
+  CLOSEST_TAU_GRID: [25, 50, 100, 150, 200, 300, 500],
+  BOOTSTRAP_N: 1000,                   // resamples for 95% bootstrap intervals
+
+  // --- Learned model (SPEC Section 7.4) ---
+  EM_PSEUDOCOUNT: 1,                   // smoothing added to every expected count
+  EM_MAX_ITERS: 100,
+  EM_TOL: 1e-6,                        // stop when the log-likelihood gain per sequence is below this
+  EM_FIT_TRANSITIONS: true,            // also re-fit transition values (structure kept)
+
+  // --- Simulated visitors (SPEC Section 9) ---
+  SIM_GAP_MEAN_MS: 1500,               // type 1: mean time between actions (exponential)
+  SIM_BASE_RATES: [0.4, 0.3, 0.3],     // type 2: how often the agent chooses web / ai / person
+  SIM_HESITATION_LEVELS: [0, 0.25, 0.5, 0.75, 1],
+  SIM_SEEDS: { type1: 101, tune: 202, test: 303, recovery: 404 },
+  SIM_N: { type1: 300, tune: 100, test: 200 },   // visits per dataset (type 2: per hesitation level)
+
   // --- Site behavior ---
   RANDOMIZE_CARD_ORDER: true,
   DESKTOP_MIN_WIDTH: 1024,
